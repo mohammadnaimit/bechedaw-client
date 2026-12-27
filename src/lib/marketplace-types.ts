@@ -59,3 +59,68 @@ export function conditionLabel(condition: string): string {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
 }
+
+/* ------------------------------------------------------------------ */
+/* Listing detail + seller trust profile                               */
+/* ------------------------------------------------------------------ */
+
+/** Public seller profile embedded in GET /api/listings/:id. */
+export interface ListingSeller {
+  _id: string;
+  name: string;
+  image?: string;
+  businessName?: string;
+  businessDescription?: string;
+  address?: string;
+  sellerStatus?: string;
+  createdAt?: string;
+}
+
+/** Full listing document returned by GET /api/listings/:id. */
+export interface ListingDetailData extends Omit<PublicListing, "categoryId" | "sellerId"> {
+  categoryId:
+    | { _id: string; name: string; image?: string; description?: string }
+    | string;
+  sellerId: ListingSeller | string;
+}
+
+/** A single buyer review (GET /api/reviews/seller/:sellerId, /listing/:id). */
+export interface ListingReview {
+  _id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  reviewerId?: { _id?: string; name: string; image?: string } | string;
+  listingId?: { _id?: string; title: string; images?: string[] } | string;
+}
+
+export interface SellerReviewSummary {
+  averageRating: number;
+  totalReviews: number;
+  breakdown?: Record<string, number>;
+}
+
+/** Aggregated seller rating + recent reviews from the reviews API. */
+export interface SellerReviewsResponse {
+  summary: SellerReviewSummary;
+  reviews: ListingReview[];
+  pagination?: ListingsPagination;
+}
+
+export function sellerDetailOf(
+  seller: ListingDetailData["sellerId"],
+): ListingSeller | null {
+  return typeof seller === "object" && seller ? seller : null;
+}
+
+export function sellerIdOf(listing: ListingDetailData): string {
+  const seller = sellerDetailOf(listing.sellerId);
+  return seller?._id ?? (typeof listing.sellerId === "string" ? listing.sellerId : "");
+}
+
+/** Display name for a populated or raw reviewer reference. */
+export function reviewerName(review: ListingReview): string {
+  return typeof review.reviewerId === "object" && review.reviewerId
+    ? review.reviewerId.name
+    : "Verified buyer";
+}
