@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import AssistantWidget from "@/components/ai/assistant-widget";
 import Footer from "./footer";
 import Header from "./header";
 
@@ -14,6 +15,9 @@ export default function Shell({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
 
       <Footer />
+
+      {/* Bechedaw Assistant — available on every page */}
+      <AssistantWidget />
     </div>
   );
 }

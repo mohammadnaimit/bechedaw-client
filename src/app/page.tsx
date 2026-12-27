@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Bot, ShieldCheck, Sparkles } from "lucide-react";
+import AssistantOpenButton from "@/components/ai/assistant-open-button";
 import CategoryStrip from "@/components/home/category-strip";
 import FeaturedListings from "@/components/home/featured-listings";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export default function HomePage() {
             <Button size="lg" variant="outline" asChild>
               <Link href="/register">Start buying or selling</Link>
             </Button>
+            <AssistantOpenButton />
           </div>
         </div>
       </section>
