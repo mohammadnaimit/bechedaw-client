@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Eye, MapPin, Star, X } from "lucide-react";
+import { Check, Eye, MapPin, Search, Star, X } from "lucide-react";
 import { toast } from "sonner";
 import { OrderStatusBadge } from "@/components/dashboard/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import api, { getErrorMessage } from "@/lib/api";
 import { formatDate, formatTaka } from "@/lib/dashboard-types";
@@ -22,20 +23,34 @@ import type { SellerListing } from "@/lib/seller-types";
 
 const FILTERS = ["pending", "approved", "rejected", "sold", "all"];
 
+/**
+ * Admin listing moderation queue: search and filter by status, inspect the
+ * full listing, then approve, reject (with a reason) or feature/unfeature it.
+ */
 export default function ModerationPage() {
   const [listings, setListings] = useState<SellerListing[]>([]);
   const [filter, setFilter] = useState("pending");
+  const [q, setQ] = useState("");
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [viewing, setViewing] = useState<SellerListing | null>(null);
   const [rejecting, setRejecting] = useState<SellerListing | null>(null);
   const [reason, setReason] = useState("");
 
+  // Debounce the free-text search box.
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(q.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [q]);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      const params = new URLSearchParams({ status: filter, limit: "50" });
+      if (search) params.set("q", search);
       const { data } = await api.get<{ listings: SellerListing[] }>(
-        `/api/listings?status=${filter}&limit=50`,
+        `/api/listings?${params.toString()}`,
       );
       setListings(data.listings);
     } catch (err) {
@@ -43,7 +58,7 @@ export default function ModerationPage() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, search]);
 
   useEffect(() => {
     void load();
@@ -78,12 +93,23 @@ export default function ModerationPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-56 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search listing title or description…"
+            className="rounded-full pl-9"
+            aria-label="Search listings"
+          />
+        </div>
         {FILTERS.map((f) => (
           <Button
             key={f}
             size="sm"
             variant={filter === f ? "default" : "outline"}
+            className="rounded-full capitalize"
             onClick={() => setFilter(f)}
           >
             {f}
@@ -94,33 +120,35 @@ export default function ModerationPage() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-muted" />
           ))}
         </div>
       ) : listings.length === 0 ? (
-        <Card>
+        <Card className="rounded-2xl border-dashed">
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            Nothing in the {filter === "all" ? "" : filter} queue. 🎉
+            {search
+              ? `No ${filter === "all" ? "" : `${filter} `}listings match “${search}”.`
+              : `Nothing in the ${filter === "all" ? "" : `${filter} `}queue right now.`}
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3">
           {listings.map((listing) => (
-            <Card key={listing._id}>
+            <Card key={listing._id} className="rounded-2xl transition hover:border-primary/30 hover:shadow-md">
               <CardContent className="flex flex-wrap gap-4 p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={listing.images[0] || "/next.svg"}
                   alt=""
-                  className="size-20 shrink-0 rounded-md object-cover"
+                  className="size-20 shrink-0 rounded-xl object-cover"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{listing.title}</p>
+                    <p className="font-semibold">{listing.title}</p>
                     <OrderStatusBadge status={listing.status} />
                     {listing.isFeatured && (
-                      <Badge className="bg-primary">
-                        <Star className="mr-0.5 size-3" /> Featured
+                      <Badge className="border-0 bg-saffron text-saffron-foreground">
+                        <Star className="mr-0.5 size-3 fill-current" /> Featured
                       </Badge>
                     )}
                   </div>
@@ -143,42 +171,44 @@ export default function ModerationPage() {
                 </div>
 
                 <div className="flex flex-wrap items-start gap-2">
-                  <Button size="sm" variant="outline" onClick={() => setViewing(listing)}>
-                    <Eye className="mr-1 size-4" /> View
+                  <Button size="sm" variant="secondary" className="rounded-full" onClick={() => setViewing(listing)}>
+                    <Eye className="size-4" /> View
                   </Button>
                   {listing.status !== "approved" && listing.status !== "sold" && (
                     <Button
                       size="sm"
+                      className="rounded-full"
                       onClick={() => void moderate(listing, { status: "approved" })}
                       disabled={busyId === listing._id}
                     >
-                      <Check className="mr-1 size-4" /> Approve
+                      <Check className="size-4" /> Approve
                     </Button>
                   )}
                   {listing.status !== "rejected" && listing.status !== "sold" && (
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-destructive"
+                      className="rounded-full text-destructive hover:text-destructive"
                       onClick={() => {
                         setReason("");
                         setRejecting(listing);
                       }}
                       disabled={busyId === listing._id}
                     >
-                      <X className="mr-1 size-4" /> Reject
+                      <X className="size-4" /> Reject
                     </Button>
                   )}
                   {(listing.status === "approved" || listing.status === "sold") && (
                     <Button
                       size="sm"
                       variant="outline"
+                      className="rounded-full"
                       onClick={() =>
                         void moderate(listing, { isFeatured: !listing.isFeatured })
                       }
                       disabled={busyId === listing._id}
                     >
-                      <Star className="mr-1 size-4" />
+                      <Star className="size-4" />
                       {listing.isFeatured ? "Unfeature" : "Feature"}
                     </Button>
                   )}
@@ -226,6 +256,18 @@ export default function ModerationPage() {
                 <div>
                   <dt className="text-muted-foreground">Views</dt>
                   <dd>{viewing.views}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Seller</dt>
+                  <dd>
+                    {typeof viewing.sellerId === "object" && viewing.sellerId
+                      ? viewing.sellerId.businessName || viewing.sellerId.name
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Submitted</dt>
+                  <dd>{formatDate(viewing.createdAt)}</dd>
                 </div>
               </dl>
             </div>

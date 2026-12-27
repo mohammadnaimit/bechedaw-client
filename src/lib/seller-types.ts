@@ -12,7 +12,7 @@ export interface SellerListing {
   views: number;
   createdAt: string;
   categoryId: { _id: string; name: string; image?: string } | string;
-  sellerId?: string;
+  sellerId?: { _id?: string; name: string; businessName?: string; image?: string } | string;
 }
 
 export interface CategoryOption {

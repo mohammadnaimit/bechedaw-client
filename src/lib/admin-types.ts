@@ -26,19 +26,111 @@ export interface AdminAnalytics {
     buyerId?: { name: string } | string;
     sellerId?: { name: string } | string;
   }>;
+  /** Listing status distribution (aggregation $facet). */
+  listingStats: {
+    total: number;
+    active: number;
+    pending: number;
+    sold: number;
+    rejected: number;
+  };
+  /** Monthly new listings + how many are still pending (last 6 months). */
+  listingTrend: { month: string; listings: number; pending: number }[];
+  /** Seller application outcomes: totals + monthly trend. */
+  applicationStats: {
+    pending: number;
+    approved: number;
+    rejected: number;
+    byMonth: { month: string; applications: number; approved: number; rejected: number }[];
+  };
 }
 
 export interface AdminUser {
   _id: string;
   name: string;
   email: string;
+  image?: string;
   phone?: string;
   address?: string;
   role: string;
   sellerStatus?: string;
   businessName?: string;
+  businessDescription?: string;
   isBanned: boolean;
   createdAt: string;
+}
+
+/** GET /api/users/:id — admin view of one account with its activity. */
+export interface AdminUserDetails {
+  success: boolean;
+  user: AdminUser & { wishlist?: string[] };
+  orders: Array<{
+    _id: string;
+    listingTitle: string;
+    amount: number;
+    status: string;
+    paymentStatus: string;
+    createdAt: string;
+    sellerId?: { name: string; businessName?: string } | string;
+  }>;
+  listings: Array<{
+    _id: string;
+    title: string;
+    price: number;
+    status: string;
+    views: number;
+    images?: string[];
+    createdAt: string;
+    categoryId?: { name: string } | string;
+  }>;
+  sales: {
+    totalSales: number;
+    revenue: number;
+    paidSales: number;
+    pendingShipments: number;
+    delivered: number;
+    totalReviews: number;
+    averageRating: number;
+    recentOrders: Array<{
+      _id: string;
+      listingTitle: string;
+      amount: number;
+      status: string;
+      paymentStatus: string;
+      createdAt: string;
+      buyerId?: { name: string; email?: string } | string;
+    }>;
+  };
+}
+
+/** One payment record returned by GET /api/payments (admin). */
+export interface AdminPayment {
+  _id: string;
+  transactionId: string;
+  amount: number;
+  method: string;
+  status: "pending" | "paid" | "failed" | "refunded";
+  createdAt: string;
+  orderId?:
+    | {
+        _id: string;
+        listingTitle?: string;
+        amount?: number;
+        status?: string;
+        paymentStatus?: string;
+      }
+    | string;
+}
+
+/** One review returned by GET /api/reviews (admin moderation). */
+export interface AdminReview {
+  _id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  reviewerId?: { name: string; email?: string } | string;
+  sellerId?: { name: string; businessName?: string } | string;
+  listingId?: { title: string } | string;
 }
 
 export interface AdminApplication {
