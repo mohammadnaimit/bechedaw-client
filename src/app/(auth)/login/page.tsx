@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,8 +17,17 @@ import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 
-export default function LoginPage() {
+/** Only allow internal paths as the post-login destination (no open redirects). */
+function safeNextPath(raw: string | null): string {
+  if (!raw) return "/";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
+  if (raw.startsWith("/login") || raw.startsWith("/register")) return "/";
+  return raw;
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { signIn } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -32,7 +41,8 @@ export default function LoginPage() {
     setPending(true);
     try {
       await signIn(email.trim(), password);
-      router.push("/");
+      // Return the user to the page that asked them to sign in (e.g. Buy Now).
+      router.push(safeNextPath(searchParams.get("next")));
       router.refresh();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -98,5 +108,19 @@ export default function LoginPage() {
         </form>
       </Card>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex flex-1 items-center justify-center px-4 py-16">
+          <div className="h-[440px] w-full max-w-md animate-pulse rounded-xl bg-muted" />
+        </main>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }
