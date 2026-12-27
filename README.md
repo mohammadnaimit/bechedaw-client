@@ -64,7 +64,7 @@ Stripe **test card**: `4242 4242 4242 4242`, any future expiry date, any CVC and
   - **Business Profile** (`/dashboard/seller/profile`) — business name, description, phone, address and profile image.
 - **Admin** (`/dashboard/admin`, 8-tab layout):
   - **Overview** — KPIs, action queue and Recharts charts (revenue area, listing-status donut, new listings per month, seller application outcomes) from the Challenge 4 aggregation endpoints.
-  - **Moderation** — search + status filter, view, approve, reject with reason, feature/unfeature.
+  - **Moderation** — search, status filter and sort, view, approve, reject with reason, feature/unfeature, and permanently remove inappropriate listings (with confirmation; order history keeps its snapshot).
   - **Sellers** — *Seller accounts* (search, pending/approved/rejected/banned filters, approve, reject, ban/unban, details) and *Buyer applications* (NID applications). `/dashboard/admin/applications` still works.
   - **Users** — search, role filters, account details dialog, promote buyer to seller, approve/reject pending seller accounts, ban/unban.
   - **Categories**, **Orders** (search by order id/listing/buyer/seller, from/to date range, full order dialog with payments/review/timeline), **Transactions** (payment records with paid/pending/failed/refunded summaries) and **Reviews** (rating overview, filter, remove).
