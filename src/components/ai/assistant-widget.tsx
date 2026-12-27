@@ -135,7 +135,7 @@ export default function AssistantWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`Open ${ASSISTANT_NAME}`}
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:bottom-6 sm:right-6"
+          className="no-print fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:bottom-6 sm:right-6"
         >
           <Bot className="size-5" aria-hidden />
           <span className="hidden sm:inline">Ask Assistant</span>
@@ -148,7 +148,7 @@ export default function AssistantWidget() {
           role="dialog"
           aria-label={ASSISTANT_NAME}
           aria-modal="false"
-          className="fixed inset-x-3 bottom-3 top-16 z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:top-auto sm:h-[620px] sm:max-h-[calc(100vh-3rem)] sm:w-[400px]"
+          className="no-print fixed inset-x-3 bottom-3 top-16 z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:top-auto sm:h-[620px] sm:max-h-[calc(100vh-3rem)] sm:w-[400px]"
         >
           {/* Header */}
           <header className="flex items-center gap-3 border-b border-border bg-gradient-to-r from-primary to-primary/85 px-4 py-3 text-primary-foreground">

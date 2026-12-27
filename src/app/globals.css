@@ -7,9 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +40,10 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-saffron: var(--saffron);
+  --color-saffron-foreground: var(--saffron-foreground);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-cream: var(--brand-cream);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,73 +53,87 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Bechedaw brand palette
+ * Deep teal ("river green") + saffron accent on warm ivory paper.
+ * A community-marketplace feel that is warmer and more distinctive than
+ * the default monochrome shadcn theme.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.985 0.007 95);
+  --foreground: oklch(0.24 0.03 200);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.24 0.03 200);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.24 0.03 200);
+  --primary: oklch(0.44 0.095 172);
+  --primary-foreground: oklch(0.985 0.012 170);
+  --secondary: oklch(0.955 0.024 168);
+  --secondary-foreground: oklch(0.33 0.06 175);
+  --muted: oklch(0.96 0.012 90);
+  --muted-foreground: oklch(0.48 0.022 195);
+  --accent: oklch(0.95 0.04 85);
+  --accent-foreground: oklch(0.32 0.07 60);
+  --destructive: oklch(0.58 0.22 27);
+  --border: oklch(0.905 0.014 90);
+  --input: oklch(0.89 0.016 90);
+  --ring: oklch(0.55 0.1 172);
+  --chart-1: oklch(0.55 0.1 172);
+  --chart-2: oklch(0.78 0.14 70);
+  --chart-3: oklch(0.64 0.17 30);
+  --chart-4: oklch(0.55 0.13 260);
+  --chart-5: oklch(0.66 0.15 340);
+  --saffron: oklch(0.78 0.15 68);
+  --saffron-foreground: oklch(0.27 0.06 55);
+  --brand-ink: oklch(0.28 0.055 178);
+  --brand-cream: oklch(0.965 0.022 85);
+  --radius: 0.8rem;
+  --sidebar: oklch(0.975 0.014 168);
+  --sidebar-foreground: oklch(0.24 0.03 200);
+  --sidebar-primary: oklch(0.44 0.095 172);
+  --sidebar-primary-foreground: oklch(0.985 0.012 170);
+  --sidebar-accent: oklch(0.94 0.03 168);
+  --sidebar-accent-foreground: oklch(0.33 0.06 175);
+  --sidebar-border: oklch(0.905 0.014 90);
+  --sidebar-ring: oklch(0.55 0.1 172);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: oklch(0.19 0.022 190);
+  --foreground: oklch(0.96 0.01 90);
+  --card: oklch(0.235 0.026 190);
+  --card-foreground: oklch(0.96 0.01 90);
+  --popover: oklch(0.235 0.026 190);
+  --popover-foreground: oklch(0.96 0.01 90);
+  --primary: oklch(0.74 0.115 168);
+  --primary-foreground: oklch(0.2 0.045 175);
+  --secondary: oklch(0.28 0.03 185);
+  --secondary-foreground: oklch(0.93 0.015 90);
+  --muted: oklch(0.27 0.022 190);
+  --muted-foreground: oklch(0.73 0.02 170);
+  --accent: oklch(0.3 0.035 160);
+  --accent-foreground: oklch(0.95 0.02 85);
+  --destructive: oklch(0.7 0.19 22);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.62 0.1 170);
+  --chart-1: oklch(0.7 0.12 170);
+  --chart-2: oklch(0.8 0.14 72);
+  --chart-3: oklch(0.7 0.16 32);
+  --chart-4: oklch(0.68 0.13 262);
+  --chart-5: oklch(0.72 0.14 340);
+  --saffron: oklch(0.8 0.14 70);
+  --saffron-foreground: oklch(0.24 0.05 55);
+  --brand-ink: oklch(0.25 0.045 178);
+  --brand-cream: oklch(0.3 0.03 85);
+  --sidebar: oklch(0.22 0.026 190);
+  --sidebar-foreground: oklch(0.96 0.01 90);
+  --sidebar-primary: oklch(0.74 0.115 168);
+  --sidebar-primary-foreground: oklch(0.2 0.045 175);
+  --sidebar-accent: oklch(0.3 0.035 160);
+  --sidebar-accent-foreground: oklch(0.95 0.02 85);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.62 0.1 170);
 }
 
 @layer base {
@@ -123,8 +142,65 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01" on, "cv11" on;
   }
   html {
-    @apply font-sans;
+    @apply scroll-smooth font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+  }
+  ::selection {
+    background: var(--saffron);
+    color: var(--saffron-foreground);
+  }
+}
+
+/* Subtle dotted paper texture used behind hero + CTA sections. */
+@utility bg-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Soft multi-stop brand glow for hero / CTA backgrounds. */
+@utility brand-glow {
+  background-image:
+    radial-gradient(60rem 28rem at 10% -10%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(42rem 24rem at 95% 0%, color-mix(in oklab, var(--saffron) 30%, transparent), transparent 70%);
+}
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Receipt printing: only the receipt sheet is printed. */
+@media print {
+  .no-print,
+  header.site-header,
+  footer.site-footer {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    max-width: 100% !important;
   }
 }

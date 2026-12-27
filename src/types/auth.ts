@@ -14,6 +14,8 @@ export interface AuthUser {
   businessName: string;
   businessDescription: string;
   isBanned: boolean;
+  /** IDs of listings the user saved for later. */
+  wishlist?: string[];
 }
 
 export interface SignUpInput {

@@ -15,6 +15,7 @@ import {
 import BuyNowDialog from "@/components/marketplace/buy-now-dialog";
 import ListingGallery from "@/components/marketplace/listing-gallery";
 import ListingSellerCard from "@/components/marketplace/listing-seller-card";
+import WishlistButton from "@/components/marketplace/wishlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -244,7 +245,10 @@ export default function ListingDetail({ listingId }: { listingId: string }) {
                 </p>
               )}
 
-              <BuyNowDialog listing={listing} />
+              <div className="space-y-2.5">
+                <BuyNowDialog listing={listing} />
+                <WishlistButton listingId={listing._id} />
+              </div>
 
               <div className="space-y-2.5 border-t pt-4">
                 <p className="text-sm font-semibold">How buying works</p>

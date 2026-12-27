@@ -34,15 +34,20 @@ export default function FeaturedListings() {
   }, []);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16">
+    <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mb-1 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-            <Sparkles className="size-4" /> Handpicked by our team
+          <p className="mb-1 inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+            <Sparkles className="size-4 text-saffron" /> Handpicked by our team
           </p>
-          <h2 className="text-2xl font-bold sm:text-3xl">Featured listings</h2>
+          <h2 className="text-3xl font-extrabold sm:text-4xl">
+            Featured <span className="font-serif font-normal italic text-primary">listings</span>
+          </h2>
+          <p className="mt-2 text-muted-foreground">
+            Fresh pre-loved finds from verified sellers in your community.
+          </p>
         </div>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="rounded-full">
           <Link href="/listings">
             Browse all listings <ArrowRight className="ml-1 size-4" />
           </Link>
@@ -52,16 +57,16 @@ export default function FeaturedListings() {
       {listings === null ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-72 animate-pulse rounded-xl bg-muted" />
+            <div key={i} className="h-96 animate-pulse rounded-2xl bg-muted" />
           ))}
         </div>
       ) : listings.length === 0 ? (
-        <div className="rounded-xl border border-dashed p-10 text-center">
-          <p className="font-medium">No featured listings yet</p>
+        <div className="rounded-2xl border border-dashed border-primary/25 bg-secondary/30 p-10 text-center">
+          <p className="font-semibold">No featured listings yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
             New listings appear here as soon as an admin features them.
           </p>
-          <Button asChild className="mt-4">
+          <Button asChild className="mt-4 rounded-full">
             <Link href="/listings">Browse the marketplace</Link>
           </Button>
         </div>

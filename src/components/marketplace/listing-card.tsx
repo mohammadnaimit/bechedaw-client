@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { Eye, MapPin, Star } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Eye, Heart, MapPin, Star } from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import api, { getErrorMessage } from "@/lib/api";
 import { formatTaka } from "@/lib/dashboard-types";
 import {
   categoryName,
@@ -9,59 +15,135 @@ import {
   sellerOf,
   type PublicListing,
 } from "@/lib/marketplace-types";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/providers/auth-provider";
 
 /**
- * Marketplace product card used on the home page, browse grid and
- * category views. Whole card links to the listing detail page.
+ * Marketplace product card: image, condition, title, short description,
+ * price, location, seller and a "View Details" action. Signed-in users can
+ * save/unsave the listing with the heart button (wishlist).
  */
-export default function ListingCard({ listing }: { listing: PublicListing }) {
+export default function ListingCard({
+  listing,
+  onWishlistChange,
+}: {
+  listing: PublicListing;
+  /** Optional hook so a parent list (e.g. Wishlist page) can react to toggles. */
+  onWishlistChange?: (listingId: string, wishlisted: boolean) => void;
+}) {
+  const router = useRouter();
+  const { user, loading } = useAuth();
   const seller = sellerOf(listing.sellerId);
+  const [wishlisted, setWishlisted] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setWishlisted(Boolean(user?.wishlist?.includes(listing._id)));
+  }, [user, listing._id]);
+
+  async function toggleWishlist(event: React.MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (loading || busy) return;
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(`/listings/${listing._id}`)}`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const { data } = await api.post<{ wishlisted: boolean }>(
+        `/api/users/me/wishlist/${listing._id}`,
+      );
+      setWishlisted(data.wishlisted);
+      toast.success(data.wishlisted ? "Saved to your wishlist" : "Removed from your wishlist");
+      onWishlistChange?.(listing._id, data.wishlisted);
+    } catch (err) {
+      toast.error("Could not update wishlist", { description: getErrorMessage(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden p-0 transition-shadow hover:shadow-md">
-      <Link href={`/listings/${listing._id}`} className="flex h-full flex-col">
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10">
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <Link href={`/listings/${listing._id}`} aria-label={listing.title} className="block size-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={listing.images[0] || "/next.svg"}
             alt={listing.title}
-            className="size-full object-cover transition-transform duration-300 hover:scale-105"
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute left-2 top-2 flex gap-1.5">
-            {listing.isFeatured && (
-              <Badge className="bg-primary">
-                <Star className="mr-0.5 size-3" /> Featured
-              </Badge>
-            )}
-            <Badge variant="secondary">{conditionLabel(listing.condition)}</Badge>
-          </div>
-          {listing.status === "sold" && (
-            <Badge className="absolute right-2 top-2 bg-foreground text-background">Sold</Badge>
+        </Link>
+
+        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {listing.isFeatured && (
+            <Badge className="border-0 bg-saffron text-saffron-foreground shadow-sm">
+              <Star className="mr-0.5 size-3 fill-current" /> Featured
+            </Badge>
           )}
+          <Badge variant="secondary" className="bg-background/90 shadow-sm backdrop-blur">
+            {conditionLabel(listing.condition)}
+          </Badge>
         </div>
 
-        <CardContent className="flex flex-1 flex-col gap-2 p-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {categoryName(listing.categoryId)}
-          </p>
-          <h3 className="line-clamp-2 font-semibold leading-snug">{listing.title}</h3>
-          <p className="text-lg font-bold tracking-tight">{formatTaka(listing.price)}</p>
-
-          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <MapPin className="size-3.5" /> {listing.location}
-            </span>
-            <span className="flex items-center gap-1">
-              <Eye className="size-3.5" /> {listing.views}
-            </span>
-          </div>
-          {seller && (
-            <p className="truncate text-xs text-muted-foreground">
-              {seller.businessName ? `${seller.businessName} · ${seller.name}` : seller.name}
-            </p>
+        <button
+          type="button"
+          onClick={(event) => void toggleWishlist(event)}
+          disabled={busy}
+          aria-label={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
+          aria-pressed={wishlisted}
+          className={cn(
+            "absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-border/60 bg-background/90 shadow-sm backdrop-blur transition hover:scale-105 disabled:opacity-60",
+            wishlisted ? "text-rose-500" : "text-muted-foreground hover:text-rose-500",
           )}
-        </CardContent>
-      </Link>
-    </Card>
+        >
+          <Heart className={cn("size-4", wishlisted && "fill-current")} />
+        </button>
+
+        {listing.status === "sold" && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-foreground/90 px-3 py-1 text-xs font-semibold text-background">
+            Sold
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+          {categoryName(listing.categoryId)}
+        </p>
+        <Link href={`/listings/${listing._id}`} className="mt-1">
+          <h3 className="line-clamp-2 font-bold leading-snug transition-colors group-hover:text-primary">
+            {listing.title}
+          </h3>
+        </Link>
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          {listing.description}
+        </p>
+
+        <div className="mt-3 flex items-baseline justify-between gap-2">
+          <p className="text-xl font-extrabold tracking-tight text-foreground">
+            {formatTaka(listing.price)}
+          </p>
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Eye className="size-3.5" /> {listing.views}
+          </span>
+        </div>
+
+        <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <MapPin className="size-3.5 shrink-0 text-primary" />
+          <span className="truncate">
+            {listing.location}
+            {seller ? ` · ${seller.businessName || seller.name}` : ""}
+          </span>
+        </div>
+
+        <Button asChild variant="secondary" className="mt-4 w-full rounded-xl transition group-hover:bg-primary group-hover:text-primary-foreground">
+          <Link href={`/listings/${listing._id}`}>
+            View Details <ArrowUpRight className="size-4" />
+          </Link>
+        </Button>
+      </div>
+    </article>
   );
 }
