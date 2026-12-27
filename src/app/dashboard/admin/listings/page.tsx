@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Eye, MapPin, Search, Star, X } from "lucide-react";
+import { Check, Eye, MapPin, Search, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { OrderStatusBadge } from "@/components/dashboard/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import api, { getErrorMessage } from "@/lib/api";
 import { formatDate, formatTaka } from "@/lib/dashboard-types";
@@ -23,20 +30,31 @@ import type { SellerListing } from "@/lib/seller-types";
 
 const FILTERS = ["pending", "approved", "rejected", "sold", "all"];
 
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "price_asc", label: "Price: low to high" },
+  { value: "price_desc", label: "Price: high to low" },
+  { value: "popular", label: "Most viewed" },
+];
+
 /**
- * Admin listing moderation queue: search and filter by status, inspect the
- * full listing, then approve, reject (with a reason) or feature/unfeature it.
+ * Admin listing moderation queue: search, filter by status and sort, inspect
+ * the full listing, then approve, reject (with a reason), feature/unfeature or
+ * permanently remove it.
  */
 export default function ModerationPage() {
   const [listings, setListings] = useState<SellerListing[]>([]);
   const [filter, setFilter] = useState("pending");
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("newest");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [viewing, setViewing] = useState<SellerListing | null>(null);
   const [rejecting, setRejecting] = useState<SellerListing | null>(null);
   const [reason, setReason] = useState("");
+  const [removing, setRemoving] = useState<SellerListing | null>(null);
+  const [removingBusy, setRemovingBusy] = useState(false);
 
   // Debounce the free-text search box.
   useEffect(() => {
@@ -47,7 +65,7 @@ export default function ModerationPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({ status: filter, limit: "50" });
+      const params = new URLSearchParams({ status: filter, limit: "50", sort });
       if (search) params.set("q", search);
       const { data } = await api.get<{ listings: SellerListing[] }>(
         `/api/listings?${params.toString()}`,
@@ -58,7 +76,7 @@ export default function ModerationPage() {
     } finally {
       setLoading(false);
     }
-  }, [filter, search]);
+  }, [filter, search, sort]);
 
   useEffect(() => {
     void load();
@@ -91,6 +109,24 @@ export default function ModerationPage() {
     }
   }
 
+  async function removeListing() {
+    if (!removing) return;
+    setRemovingBusy(true);
+    try {
+      await api.delete(`/api/listings/${removing._id}`);
+      toast.success("Listing removed", {
+        description: "It no longer appears in the marketplace. Order history is kept.",
+      });
+      if (viewing?._id === removing._id) setViewing(null);
+      setRemoving(null);
+      await load();
+    } catch (err) {
+      toast.error("Could not remove listing", { description: getErrorMessage(err) });
+    } finally {
+      setRemovingBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -115,6 +151,18 @@ export default function ModerationPage() {
             {f}
           </Button>
         ))}
+        <Select value={sort} onValueChange={setSort}>
+          <SelectTrigger className="w-44 rounded-full" aria-label="Sort listings">
+            <SelectValue placeholder="Sort" />
+          </SelectTrigger>
+          <SelectContent>
+            {SORT_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {loading ? (
@@ -212,6 +260,16 @@ export default function ModerationPage() {
                       {listing.isFeatured ? "Unfeature" : "Feature"}
                     </Button>
                   )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-full text-destructive hover:text-destructive"
+                    onClick={() => setRemoving(listing)}
+                    disabled={busyId === listing._id}
+                    title="Remove inappropriate listing"
+                  >
+                    <Trash2 className="size-4" /> Remove
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -304,6 +362,28 @@ export default function ModerationPage() {
               disabled={!!rejecting && busyId === rejecting._id}
             >
               Reject listing
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Remove (permanent delete) dialog */}
+      <Dialog open={!!removing} onOpenChange={(open) => !open && setRemoving(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove this listing?</DialogTitle>
+            <DialogDescription>
+              “{removing?.title}” will be permanently deleted from Bechedaw.com and the seller
+              will lose it from their dashboard. Existing orders keep their own copy of the item
+              details, so order and payment history is not affected.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRemoving(null)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={() => void removeListing()} disabled={removingBusy}>
+              {removingBusy ? "Removing…" : "Remove listing"}
             </Button>
           </DialogFooter>
         </DialogContent>
