@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Eye, Heart, MapPin, Star } from "lucide-react";
+import { ArrowUpRight, Eye, Heart, ImageOff, MapPin, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,12 +34,19 @@ export default function ListingCard({
   const router = useRouter();
   const { user, loading } = useAuth();
   const seller = sellerOf(listing.sellerId);
+  const cover = listing.images?.[0] ?? "";
   const [wishlisted, setWishlisted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
     setWishlisted(Boolean(user?.wishlist?.includes(listing._id)));
   }, [user, listing._id]);
+
+  // Give a newly rendered listing its own chance to load its photo.
+  useEffect(() => {
+    setImgFailed(false);
+  }, [cover]);
 
   async function toggleWishlist(event: React.MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
@@ -68,12 +75,23 @@ export default function ListingCard({
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <Link href={`/listings/${listing._id}`} aria-label={listing.title} className="block size-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={listing.images[0] || "/next.svg"}
-            alt={listing.title}
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          {cover && !imgFailed ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cover}
+              alt={listing.title}
+              onError={() => setImgFailed(true)}
+              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="flex size-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--primary)_18%,transparent),transparent_60%)] text-muted-foreground"
+            >
+              <ImageOff className="size-7 opacity-60" />
+              <span className="text-xs font-medium">No photo yet</span>
+            </span>
+          )}
         </Link>
 
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
@@ -112,12 +130,14 @@ export default function ListingCard({
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
           {categoryName(listing.categoryId)}
         </p>
+        {/* Fixed two-line slots keep price, location and the button aligned
+            across every card in a row, even when a title or description is short. */}
         <Link href={`/listings/${listing._id}`} className="mt-1">
-          <h3 className="line-clamp-2 font-bold leading-snug transition-colors group-hover:text-primary">
+          <h3 className="line-clamp-2 min-h-[2.75rem] font-bold leading-snug transition-colors group-hover:text-primary">
             {listing.title}
           </h3>
         </Link>
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-muted-foreground">
           {listing.description}
         </p>
 
@@ -138,11 +158,13 @@ export default function ListingCard({
           </span>
         </div>
 
-        <Button asChild variant="secondary" className="mt-4 w-full rounded-xl transition group-hover:bg-primary group-hover:text-primary-foreground">
-          <Link href={`/listings/${listing._id}`}>
-            View Details <ArrowUpRight className="size-4" />
-          </Link>
-        </Button>
+        <div className="mt-auto pt-4">
+          <Button asChild variant="secondary" className="h-10 w-full rounded-xl transition group-hover:bg-primary group-hover:text-primary-foreground">
+            <Link href={`/listings/${listing._id}`}>
+              View Details <ArrowUpRight className="size-4" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </article>
   );
