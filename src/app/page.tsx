@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Bot, ShieldCheck, Sparkles } from "lucide-react";
+import CategoryStrip from "@/components/home/category-strip";
+import FeaturedListings from "@/components/home/featured-listings";
 import { Button } from "@/components/ui/button";
 
 const FEATURES = [
@@ -47,16 +49,22 @@ export default function HomePage() {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button size="lg" asChild>
-              <Link href="/register">
-                Start buying <ArrowRight className="ml-1 size-4" />
+              <Link href="/listings">
+                Browse listings <ArrowRight className="ml-1 size-4" />
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link href="/register">Become a seller</Link>
+              <Link href="/register">Start buying or selling</Link>
             </Button>
           </div>
         </div>
       </section>
+
+      {/* Featured listings (live from /api/listings/featured) */}
+      <FeaturedListings />
+
+      {/* Categories (live from /api/categories?withCount=true) */}
+      <CategoryStrip />
 
       {/* Features */}
       <section className="mx-auto max-w-6xl px-4 py-16">
