@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import NotificationBell from "@/components/notifications/notification-bell";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/providers/auth-provider";
@@ -162,6 +163,9 @@ export default function Header() {
 
         <div className="flex items-center gap-2">
           {searchForm}
+
+          {/* Bell + unread badge for signed-in users */}
+          <NotificationBell />
 
           {loading ? (
             <span className="h-9 w-24 animate-pulse rounded-md bg-muted" aria-hidden />
