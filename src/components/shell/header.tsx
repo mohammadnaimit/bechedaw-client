@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   Heart,
   LayoutDashboard,
@@ -57,6 +57,15 @@ function isActivePath(pathname: string, href: string) {
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
+
+  // Logo click: when we are already on the home page there is no navigation
+  // to trigger Next's scroll-to-top, so do it manually (smoothly).
+  const handleLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === "/") {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
   const { user, loading, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -239,7 +248,7 @@ export default function Header() {
           </Sheet>
 
           {/* Logo + name */}
-          <Link href="/" className="group flex items-center gap-2.5 font-semibold">
+          <Link href="/" onClick={handleLogoClick} className="group flex items-center gap-2.5 font-semibold">
             <span className="relative flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30 transition-transform group-hover:-rotate-6">
               <ShoppingBag className="size-[18px]" />
               <span
