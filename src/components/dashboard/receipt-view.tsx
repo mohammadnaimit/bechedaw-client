@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, Printer, ReceiptText, ShoppingBag } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Download, Loader2, Printer, ReceiptText, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import api, { getErrorMessage } from "@/lib/api";
 import {
@@ -23,6 +24,7 @@ export default function ReceiptView({ orderId }: { orderId: string }) {
   const [data, setData] = useState<OrderDetailsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -72,6 +74,156 @@ export default function ReceiptView({ orderId }: { orderId: string }) {
     payments.find((p) => p.status === "paid") ?? payments[0];
   const receiptNo = `BCD-${shortOrderId(order._id)}`;
 
+  /** Downloads a real .pdf of the receipt (jsPDF, loaded on demand). */
+  async function downloadPdf() {
+    if (!paid || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const pageWidth = 210;
+      const margin = 18;
+      let y = 0;
+
+      // Header band
+      doc.setFillColor(24, 24, 32);
+      doc.rect(0, 0, pageWidth, 34, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text("Bechedaw.com", margin, 15);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(180, 180, 190);
+      doc.text("Community Buy & Sell Marketplace", margin, 21);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(240, 180, 60);
+      doc.text("Payment Receipt", pageWidth - margin, 15, { align: "right" });
+      doc.setFont("courier", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(200, 200, 210);
+      doc.text(receiptNo, pageWidth - margin, 21, { align: "right" });
+
+      y = 46;
+      const label = (text: string, value: string, x: number, width: number) => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(130, 130, 140);
+        doc.text(text.toUpperCase(), x, y);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.setTextColor(30, 30, 40);
+        doc.text(doc.splitTextToSize(value, width), x, y + 5);
+      };
+
+      // Meta row
+      label("Receipt date", formatDate(paid.createdAt), margin, 55);
+      label("Order reference", `#${shortOrderId(order._id)}`, margin + 65, 45);
+      label("Status", "PAID", margin + 130, 40);
+      y += 18;
+
+      doc.setDrawColor(225, 225, 230);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 8;
+
+      // Billed to / sold by
+      label(
+        "Billed to",
+        [buyer?.name || "Buyer", buyer?.email, order.shippingAddress]
+          .filter(Boolean)
+          .join("\n"),
+        margin,
+        80,
+      );
+      label(
+        "Sold by",
+        [sellerName, seller?.name, seller?.email].filter(Boolean).join("\n"),
+        margin + 100,
+        75,
+      );
+      y += 30;
+
+      // Item table
+      doc.setFillColor(246, 246, 248);
+      doc.rect(margin, y, pageWidth - margin * 2, 9, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.setTextColor(110, 110, 120);
+      doc.text("DESCRIPTION", margin + 3, y + 6);
+      doc.text("QTY", pageWidth - margin - 42, y + 6);
+      doc.text("AMOUNT", pageWidth - margin - 3, y + 6, { align: "right" });
+      y += 9;
+
+      doc.setTextColor(30, 30, 40);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text(doc.splitTextToSize(order.listingTitle, 100), margin + 3, y + 7);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(110, 110, 120);
+      doc.text(`Order placed ${formatDate(order.createdAt)}`, margin + 3, y + 13);
+      doc.setTextColor(30, 30, 40);
+      doc.text("1", pageWidth - margin - 40, y + 7);
+      doc.setFont("helvetica", "bold");
+      doc.text(formatTaka(order.amount), pageWidth - margin - 3, y + 7, { align: "right" });
+      y += 20;
+
+      doc.setDrawColor(225, 225, 230);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 8;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(30, 30, 40);
+      doc.text("Total paid", pageWidth - margin - 45, y);
+      doc.setFontSize(13);
+      doc.text(formatTaka(paid.amount || order.amount), pageWidth - margin - 3, y, {
+        align: "right",
+      });
+      y += 14;
+
+      // Payment info
+      doc.setFillColor(246, 246, 248);
+      doc.rect(margin, y, pageWidth - margin * 2, 24, "F");
+      const info = [
+        ["Payment method", String(paid.method ?? "").toUpperCase()],
+        ["Transaction ID", paid.transactionId],
+        ["Paid on", formatDateTime(paid.createdAt)],
+      ];
+      info.forEach(([heading, value], index) => {
+        const x = margin + 5 + index * 58;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(130, 130, 140);
+        doc.text(heading.toUpperCase(), x, y + 8);
+        doc.setFont("courier", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(30, 30, 40);
+        doc.text(doc.splitTextToSize(value, 50), x, y + 15);
+      });
+      y += 34;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(130, 130, 140);
+      doc.text(
+        doc.splitTextToSize(
+          `Thank you for shopping with your community. Questions about this payment? Contact support@bechedaw.com with reference ${receiptNo}.`,
+          pageWidth - margin * 2,
+        ),
+        margin,
+        y,
+        { align: "center" },
+      );
+
+      doc.save(`${receiptNo}.pdf`);
+    } catch (err) {
+      toast.error("Could not create the PDF", { description: getErrorMessage(err) });
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
   if (order.paymentStatus !== "paid" || !paid) {
     return (
       <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-20 text-center">
@@ -104,9 +256,24 @@ export default function ReceiptView({ orderId }: { orderId: string }) {
         >
           <ArrowLeft className="size-4" /> Back to order
         </Link>
-        <Button onClick={() => window.print()} className="rounded-full">
-          <Printer className="size-4" /> Print / Save as PDF
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => void downloadPdf()}
+            disabled={pdfBusy}
+            className="rounded-full"
+          >
+            {pdfBusy ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Download className="size-4" />
+            )}
+            Download PDF
+          </Button>
+          <Button onClick={() => window.print()} className="rounded-full">
+            <Printer className="size-4" /> Print
+          </Button>
+        </div>
       </div>
 
       {/* Receipt sheet */}
