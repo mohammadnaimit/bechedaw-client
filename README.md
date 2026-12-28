@@ -4,6 +4,8 @@ Frontend for **Bechedaw.com**, a community buy-and-sell marketplace where verifi
 
 | | |
 |---|---|
+| **🌐 Live app** | `https://bechedaw-client-eta-ten.vercel.app` |
+| **🌐 Live API** | `https://bechedaw-server-cmlm.onrender.com` |
 | **Client repository (this repo)** | `https://github.com/mohammadnaimit/bechedaw-client` |
 | **API repository (Express + MongoDB)** | `https://github.com/mohammadnaimit/bechedaw-server` |
 | **Stack** | Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · ShadCN UI · BetterAuth client · axios · Recharts |
@@ -158,7 +160,7 @@ stripe listen --forward-to localhost:5000/api/payments/webhook
 ¹ Defaults to `http://localhost:5000` when unset, so local development needs no value.
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | informational | `pk_test_...` | Publishable key; the hosted Stripe Checkout page is created server-side, so this is only for reference |
 | `NEXT_PUBLIC_APP_NAME` | informational | `Bechedaw.com` | Display name |
-| `NEXT_PUBLIC_APP_URL` | informational | `https://<app>.vercel.app` | Public client URL |
+| `NEXT_PUBLIC_APP_URL` | informational | `https://bechedaw-client-eta-ten.vercel.app` | Public client URL |
 
 Only `NEXT_PUBLIC_*` variables are exposed to the browser. Secrets (Stripe secret key, Gemini key, JWT secrets, MongoDB URI) live only on the server.
 
@@ -184,9 +186,9 @@ Only `NEXT_PUBLIC_*` variables are exposed to the browser. Secrets (Stripe secre
 
    | Key | Value |
    |---|---|
-   | `API_PROXY_TARGET` | `https://<service>.onrender.com` (no trailing slash) |
+   | `API_PROXY_TARGET` | `https://bechedaw-server-cmlm.onrender.com` (no trailing slash) |
    | `NEXT_PUBLIC_APP_NAME` | `Bechedaw.com` |
-   | `NEXT_PUBLIC_APP_URL` | `https://<app>.vercel.app` |
+   | `NEXT_PUBLIC_APP_URL` | `https://bechedaw-client-eta-ten.vercel.app` |
    | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `pk_test_...` (same mode as the server’s Stripe key) |
 
 4. Deploy and copy the production domain (e.g. `https://<app>.vercel.app`).
