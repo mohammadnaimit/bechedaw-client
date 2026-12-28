@@ -14,7 +14,7 @@ Frontend for **Bechedaw.com**, a community buy-and-sell marketplace where verifi
 
 ## Test credentials
 
-Seeded by the API on first start (see the server README for details).
+Seeded by the API on first start (see the server README for details). The server also ships a full **demo dataset** — listings/orders/payments/reviews in every status, plus extra demo sellers and buyers — which can be rebuilt at any time with `npm run seed:demo` in the server repository.
 
 | Role | Email | Password | What you can try |
 |---|---|---|---|
