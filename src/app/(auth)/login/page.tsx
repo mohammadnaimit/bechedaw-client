@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,6 +35,17 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // Auth redirects (e.g. a failed Google sign-in) come back as ?error=<code>.
+  // Show a friendly message instead of the raw code.
+  useEffect(() => {
+    const code = searchParams.get("error");
+    if (code) {
+      setError(
+        "Sign-in failed. Please try again, or use your email & password."
+      );
+    }
+  }, [searchParams]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
