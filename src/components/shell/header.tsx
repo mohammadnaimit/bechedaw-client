@@ -98,7 +98,7 @@ export default function Header() {
     user?.role === "seller"
       ? "/dashboard/seller/profile"
       : user?.role === "admin"
-        ? "/dashboard/admin"
+        ? "/dashboard/admin/profile"
         : "/dashboard/user/profile";
 
   const searchForm = (
