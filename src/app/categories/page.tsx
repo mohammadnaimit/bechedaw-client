@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import RequireAuth from "@/components/auth/require-auth";
 import CategoriesGrid from "@/components/marketplace/categories-grid";
 import { Button } from "@/components/ui/button";
 
@@ -7,6 +8,7 @@ export const metadata = { title: "Categories" };
 
 export default function CategoriesPage() {
   return (
+    <RequireAuth>
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -39,5 +41,6 @@ export default function CategoriesPage() {
         </Button>
       </div>
     </div>
+    </RequireAuth>
   );
 }

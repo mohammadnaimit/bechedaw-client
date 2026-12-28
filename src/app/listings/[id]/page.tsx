@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RequireAuth from "@/components/auth/require-auth";
 import ListingDetail from "@/components/marketplace/listing-detail";
 
 export const metadata: Metadata = { title: "Listing Details" };
@@ -20,5 +21,9 @@ export default async function ListingDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <ListingDetail listingId={id} />;
+  return (
+    <RequireAuth>
+      <ListingDetail listingId={id} />
+    </RequireAuth>
+  );
 }

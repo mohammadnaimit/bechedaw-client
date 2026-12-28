@@ -26,7 +26,9 @@ export default function RequireAuth({
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      // Keep the query string too, so a guest who searched "?q=…" or followed
+      // a deep link lands on exactly that view after signing in.
+      router.replace(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
       return;
     }
     if (roles && roles.length > 0 && !roles.includes(user.role)) {
