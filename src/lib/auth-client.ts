@@ -22,9 +22,7 @@ const additionalFields = inferAdditionalFields<
 >();
 
 export const authClient = createAuthClient({
-  // Same fallback as lib/api.ts so auth keeps working even when the env
-  // variable is missing (the API lives on port 5000 in development).
-  baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000",
+  // Same-origin through the Next.js proxy (proxy.ts) — no backend URL.
   fetchOptions: {
     credentials: "include", // keep the BetterAuth session cookie
   },

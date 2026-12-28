@@ -13,9 +13,12 @@ export function getSocket(): Socket | null {
   if (!token) return null;
 
   if (!socket) {
-    socket = io(API_URL, {
+    // Same origin: the Next.js proxy forwards /socket.io to the API server.
+    // Polling first so the handshake always survives the proxy, then the
+    // connection upgrades to websocket when the proxy allows it.
+    socket = io(API_URL || undefined, {
       auth: { token },
-      transports: ["websocket", "polling"],
+      transports: ["polling", "websocket"],
       reconnection: true,
     });
   } else {

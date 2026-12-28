@@ -1,6 +1,11 @@
 import axios from "axios";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+/**
+ * The browser talks to its own origin: requests are forwarded to the Express
+ * server by the Next.js proxy (see /proxy.ts), so no backend URL and no CORS
+ * are needed in the client.
+ */
+export const API_URL = "";
 
 const TOKEN_KEY = "bechedaw_token";
 
