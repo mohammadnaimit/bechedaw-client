@@ -21,6 +21,14 @@ import ReviewDialog from "@/components/dashboard/review-dialog";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import api, { getErrorMessage } from "@/lib/api";
 import {
   formatDate,
@@ -43,6 +51,7 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [cancelConfirm, setCancelConfirm] = useState(false);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -355,7 +364,7 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
                   <Button
                     variant="outline"
                     className="w-full rounded-xl text-destructive"
-                    onClick={() => void changeStatus(order, "cancelled", "Order cancelled")}
+                    onClick={() => setCancelConfirm(true)}
                     disabled={busy === "cancelled"}
                   >
                     <XCircle className="size-4" /> Cancel order
@@ -412,6 +421,33 @@ export default function OrderDetails({ orderId }: { orderId: string }) {
         onClose={() => setReviewOpen(false)}
         onSubmitted={reload}
       />
+
+      {/* Destructive action needs an explicit confirmation (assignment UI rule). */}
+      <Dialog open={cancelConfirm} onOpenChange={(open) => !open && setCancelConfirm(false)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel this order?</DialogTitle>
+            <DialogDescription>
+              &ldquo;{order.listingTitle}&rdquo; will be cancelled. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCancelConfirm(false)}>
+              Keep order
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setCancelConfirm(false);
+                void changeStatus(order, "cancelled", "Order cancelled");
+              }}
+              disabled={busy === "cancelled"}
+            >
+              {busy === "cancelled" ? "Cancelling…" : "Cancel order"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
