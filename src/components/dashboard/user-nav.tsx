@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, LayoutDashboard, ShoppingBag, Star, Store, UserRound } from "lucide-react";
+import { Heart, LayoutDashboard, MessagesSquare, ShoppingBag, Star, Store, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 
 const TABS = [
   { href: "/dashboard/user", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/user/orders", label: "My Orders", icon: ShoppingBag },
+  { href: "/dashboard/messages", label: "Messages", icon: MessagesSquare },
   { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart },
   { href: "/dashboard/user/reviews", label: "My Reviews", icon: Star },
   { href: "/dashboard/user/profile", label: "Profile", icon: UserRound },

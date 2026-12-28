@@ -8,10 +8,12 @@ import {
   Eye,
   FolderTree,
   MapPin,
+  MessageCircle,
   PackageSearch,
   RefreshCw,
   Tag,
 } from "lucide-react";
+import ChatDialog from "@/components/chat/chat-dialog";
 import BuyNowDialog from "@/components/marketplace/buy-now-dialog";
 import ListingGallery from "@/components/marketplace/listing-gallery";
 import ListingSellerCard from "@/components/marketplace/listing-seller-card";
@@ -30,6 +32,7 @@ import {
   type ListingDetailData,
   type SellerReviewsResponse,
 } from "@/lib/marketplace-types";
+import { useAuth } from "@/providers/auth-provider";
 
 const BUY_STEPS = [
   "Pay securely through Stripe Checkout.",
@@ -49,6 +52,9 @@ export default function ListingDetail({ listingId }: { listingId: string }) {
 
   const [reviews, setReviews] = useState<SellerReviewsResponse | null>(null);
   const [reviewsLoading, setReviewsLoading] = useState(false);
+
+  const [chatOpen, setChatOpen] = useState(false);
+  const { user } = useAuth();
 
   // Load the listing (and increment its view counter server-side).
   useEffect(() => {
@@ -248,6 +254,15 @@ export default function ListingDetail({ listingId }: { listingId: string }) {
               <div className="space-y-2.5">
                 <BuyNowDialog listing={listing} />
                 <WishlistButton listingId={listing._id} />
+                {user && sellerId && user.id !== sellerId && (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => setChatOpen(true)}
+                  >
+                    <MessageCircle className="mr-2 size-4" /> Chat with seller
+                  </Button>
+                )}
               </div>
 
               <div className="space-y-2.5 border-t pt-4">
@@ -328,6 +343,13 @@ export default function ListingDetail({ listingId }: { listingId: string }) {
           </Card>
         </div>
       </div>
+
+      <ChatDialog
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        listingId={listing._id}
+        title={`Chat about "${listing.title}"`}
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import api, { API_URL, setToken } from "@/lib/api";
+import { disconnectSocket } from "@/lib/socket";
 import { authClient } from "@/lib/auth-client";
 import type { AuthUser, SignUpInput } from "@/types/auth";
 
@@ -110,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setToken(null);
       setUser(null);
+      disconnectSocket();
     }
   }, []);
 

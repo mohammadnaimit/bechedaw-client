@@ -8,6 +8,7 @@ import {
   CircleX,
   CreditCard,
   Info,
+  MessageCircle,
   ShieldCheck,
   ShoppingBag,
   Star,
@@ -55,6 +56,10 @@ const TYPE_META: Record<NotificationType, { icon: LucideIcon; tone: string }> = 
   user_banned: {
     icon: Ban,
     tone: "bg-red-500/10 text-red-600 dark:text-red-400",
+  },
+  new_message: {
+    icon: MessageCircle,
+    tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
   },
   system: {
     icon: Info,

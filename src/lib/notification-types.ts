@@ -10,6 +10,7 @@ export type NotificationType =
   | "order_status_changed"
   | "review_received"
   | "user_banned"
+  | "new_message"
   | "system";
 
 /** One notification as returned by GET /api/notifications. */

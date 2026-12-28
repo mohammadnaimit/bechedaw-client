@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  MessagesSquare,
   Package,
   ShoppingBag,
   Store,
@@ -15,6 +16,7 @@ const TABS = [
   { href: "/dashboard/seller", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/seller/listings", label: "My Listings", icon: Package },
   { href: "/dashboard/seller/sales", label: "Sales Orders", icon: Truck },
+  { href: "/dashboard/messages", label: "Messages", icon: MessagesSquare },
   { href: "/dashboard/seller/purchases", label: "My Purchases", icon: ShoppingBag },
   { href: "/dashboard/seller/profile", label: "Business Profile", icon: Store },
 ];

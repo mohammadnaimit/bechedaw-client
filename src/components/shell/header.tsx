@@ -8,11 +8,13 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessagesSquare,
   Package,
   Search,
   ShoppingBag,
   UserRound,
 } from "lucide-react";
+import MessagesButton, { useUnreadChatCount } from "@/components/chat/messages-button";
 import NotificationBell from "@/components/notifications/notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -58,6 +60,7 @@ export default function Header() {
   const { user, loading, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const unreadMessages = useUnreadChatCount();
 
   async function handleSignOut() {
     setOpen(false);
@@ -197,6 +200,18 @@ export default function Header() {
                       <Heart className="size-4" /> Wishlist
                     </Link>
                     <Link
+                      href="/dashboard/messages"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <MessagesSquare className="size-4" /> Messages
+                      {unreadMessages > 0 && (
+                        <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                          {unreadMessages > 9 ? "9+" : unreadMessages}
+                        </span>
+                      )}
+                    </Link>
+                    <Link
                       href="/dashboard/user/orders"
                       onClick={() => setOpen(false)}
                       className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -261,7 +276,8 @@ export default function Header() {
         <div className="flex items-center gap-2">
           {searchForm}
 
-          {/* Bell + unread badge for signed-in users */}
+          {/* Unread chat badge + bell for signed-in users */}
+          <MessagesButton count={unreadMessages} />
           <NotificationBell />
 
           {loading ? (
@@ -297,6 +313,16 @@ export default function Header() {
                 <DropdownMenuItem asChild>
                   <Link href="/dashboard/user/wishlist">
                     <Heart className="size-4" /> Wishlist
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/messages">
+                    <MessagesSquare className="size-4" /> Messages
+                    {unreadMessages > 0 && (
+                      <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                        {unreadMessages > 9 ? "9+" : unreadMessages}
+                      </span>
+                    )}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
