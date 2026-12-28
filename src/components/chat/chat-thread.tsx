@@ -43,7 +43,15 @@ export default function ChatThread({ listingId, buyerId, className, onOpened }: 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const conversationRef = useRef<OpenedConversation | null>(null);
   const readTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  conversationRef.current = conversation;
+  useEffect(() => {
+    conversationRef.current = conversation;
+  }, [conversation]);
+
+  /* Keep the latest onOpened callback without re-running the load effect. */
+  const onOpenedRef = useRef(onOpened);
+  useEffect(() => {
+    onOpenedRef.current = onOpened;
+  }, [onOpened]);
 
   const scheduleRead = useCallback(() => {
     if (readTimer.current) clearTimeout(readTimer.current);
@@ -95,10 +103,6 @@ export default function ChatThread({ listingId, buyerId, className, onOpened }: 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listingId, buyerId, reload]);
-
-  /* Keep the latest onOpened callback without re-running the load effect. */
-  const onOpenedRef = useRef(onOpened);
-  onOpenedRef.current = onOpened;
 
   /* Real-time mirror + read receipts. */
   useEffect(() => {

@@ -67,7 +67,7 @@ export default function MyOrdersPage() {
       const { data } = await api.post<{ url: string }>("/api/payments/checkout", {
         orderId: order._id,
       });
-      window.location.href = data.url; // Stripe hosted checkout
+      window.location.assign(data.url); // Stripe hosted checkout
     } catch (err) {
       toast.error("Could not start checkout", { description: getErrorMessage(err) });
       setBusyId("");

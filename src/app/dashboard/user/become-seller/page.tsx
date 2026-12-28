@@ -134,6 +134,7 @@ function BecomeSellerForm() {
         description: "We will review it shortly and notify you.",
       });
       await loadApplication();
+      await refresh();
     } catch (error) {
       toast.error("Could not submit application", { description: getErrorMessage(error) });
     } finally {
