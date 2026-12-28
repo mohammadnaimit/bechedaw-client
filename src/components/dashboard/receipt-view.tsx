@@ -341,13 +341,13 @@ export default function ReceiptView({ orderId }: { orderId: string }) {
           </div>
 
           {/* Item table */}
-          <div className="overflow-hidden rounded-xl border border-slate-200">
-            <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full min-w-[26rem] text-left text-sm">
               <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Description</th>
-                  <th className="px-4 py-3 text-center">Qty</th>
-                  <th className="px-4 py-3 text-right">Amount</th>
+                  <th className="whitespace-nowrap px-4 py-3">Description</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-center">Qty</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-right">Amount</th>
                 </tr>
               </thead>
               <tbody>

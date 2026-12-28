@@ -179,7 +179,7 @@ export default function AdminOverviewPage() {
       {/* Action queue */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className={k.pendingListings > 0 ? "rounded-2xl border-saffron/60 bg-saffron/5" : "rounded-2xl"}>
-          <CardContent className="flex items-center justify-between p-5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <ListChecks className="size-4 text-primary" /> Pending listings
@@ -194,7 +194,7 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
         <Card className={k.pendingSellerApplications > 0 ? "rounded-2xl border-saffron/60 bg-saffron/5" : "rounded-2xl"}>
-          <CardContent className="flex items-center justify-between p-5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Clock className="size-4 text-primary" /> Seller applications
@@ -209,7 +209,7 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
         <Card className="rounded-2xl">
-          <CardContent className="flex items-center justify-between p-5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <FolderTree className="size-4 text-primary" /> Listings total
@@ -224,7 +224,7 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
         <Card className="rounded-2xl">
-          <CardContent className="flex items-center justify-between p-5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <CreditCard className="size-4 text-primary" /> Paid orders
@@ -318,10 +318,12 @@ export default function AdminOverviewPage() {
                       dataKey="month"
                       tickLine={false}
                       axisLine={false}
+                      interval="preserveStartEnd"
                       tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                     />
                     <YAxis
                       allowDecimals={false}
+                      width={44}
                       tickLine={false}
                       axisLine={false}
                       tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
@@ -368,7 +370,7 @@ export default function AdminOverviewPage() {
                   <YAxis
                     type="category"
                     dataKey="status"
-                    width={80}
+                    width={56}
                     tickLine={false}
                     axisLine={false}
                     tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
@@ -430,8 +432,10 @@ export default function AdminOverviewPage() {
             ) : (
               data.topCategories.map((c) => (
                 <div key={c.categoryId ?? c.name} className="flex items-center gap-3">
-                  <span className="w-36 shrink-0 truncate text-sm font-medium">{c.name}</span>
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                  <span className="w-24 min-w-0 shrink-0 truncate text-sm font-medium sm:w-36">
+                    {c.name}
+                  </span>
+                  <div className="h-2 min-w-8 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full bg-primary"
                       style={{
@@ -439,7 +443,7 @@ export default function AdminOverviewPage() {
                       }}
                     />
                   </div>
-                  <span className="w-24 text-right text-xs text-muted-foreground">
+                  <span className="w-20 shrink-0 text-right text-xs text-muted-foreground sm:w-24">
                     {c.listings} listing{c.listings === 1 ? "" : "s"}
                   </span>
                 </div>
@@ -515,7 +519,7 @@ export default function AdminOverviewPage() {
                     </div>
                     <OrderStatusBadge status={order.status} />
                     <PaymentStatusBadge status={order.paymentStatus} />
-                    <p className="w-24 text-right text-sm font-bold">
+                    <p className="w-24 shrink-0 text-right text-sm font-bold">
                       {formatTaka(order.amount)}
                     </p>
                   </div>

@@ -211,7 +211,7 @@ export default function SellerDashboardPage() {
                           <OrderStatusBadge status={order.status} />
                           <PaymentStatusBadge status={order.paymentStatus} />
                         </div>
-                        <p className="w-24 text-right text-sm font-bold">
+                        <p className="w-24 shrink-0 text-right text-sm font-bold">
                           {formatTaka(order.amount)}
                         </p>
                       </div>

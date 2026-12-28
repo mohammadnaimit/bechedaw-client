@@ -298,7 +298,7 @@ export default function ModerationPage() {
                 ))}
               </div>
               <p className="whitespace-pre-wrap text-sm">{viewing.description}</p>
-              <dl className="grid grid-cols-2 gap-2 text-sm">
+              <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-muted-foreground">Price</dt>
                   <dd className="font-semibold">{formatTaka(viewing.price)}</dd>

@@ -32,12 +32,13 @@ export default function RevenueChart({
             dataKey="month"
             tickLine={false}
             axisLine={false}
+            interval="preserveStartEnd"
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
-            width={56}
+            width={48}
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
             tickFormatter={(value: number) =>
               value >= 1000 ? `Tk ${Math.round(value / 1000)}k` : `Tk ${value}`

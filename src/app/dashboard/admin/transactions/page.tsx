@@ -152,7 +152,7 @@ export default function AdminTransactionsPage() {
                   >
                     {payment.status}
                   </Badge>
-                  <p className="w-28 text-right font-extrabold">{formatTaka(payment.amount)}</p>
+                  <p className="w-28 shrink-0 text-right font-extrabold">{formatTaka(payment.amount)}</p>
                 </div>
               );
             })}

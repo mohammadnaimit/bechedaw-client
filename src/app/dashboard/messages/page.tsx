@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { MessageCircle, MessagesSquare, Store } from "lucide-react";
+import { ArrowLeft, MessageCircle, MessagesSquare, Store } from "lucide-react";
 import ChatThread from "@/components/chat/chat-thread";
 import { Button } from "@/components/ui/button";
 import api, { getErrorMessage } from "@/lib/api";
@@ -82,8 +82,13 @@ function MessagesInner() {
       </div>
 
       <div className="grid min-h-[540px] gap-4 lg:grid-cols-[340px_1fr]">
-        {/* Conversation list */}
-        <div className="flex max-h-[70vh] min-h-0 flex-col overflow-hidden rounded-2xl border bg-card">
+        {/* Conversation list — the only pane shown below lg until a thread opens */}
+        <div
+          className={cn(
+            "min-h-0 flex-col overflow-hidden rounded-2xl border bg-card",
+            selected ? "hidden lg:flex" : "flex max-h-[70vh]",
+          )}
+        >
           <div className="border-b px-4 py-3 text-sm font-semibold">Inbox</div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {loading && (
@@ -165,12 +170,28 @@ function MessagesInner() {
           </div>
         </div>
 
-        {/* Thread pane */}
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-card">
+        {/* Thread pane — takes over the whole width below lg once opened */}
+        <div
+          className={cn(
+            "min-h-0 flex-col overflow-hidden rounded-2xl border bg-card",
+            selected ? "flex" : "hidden lg:flex",
+          )}
+        >
           {selected ? (
             <>
-              <div className="flex items-center justify-between border-b px-4 py-3">
-                <p className="truncate text-sm font-semibold">{otherPartyName}</p>
+              <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 shrink-0 lg:hidden"
+                    aria-label="Back to inbox"
+                    onClick={() => setSelected(null)}
+                  >
+                    <ArrowLeft className="size-4" />
+                  </Button>
+                  <p className="truncate text-sm font-semibold">{otherPartyName}</p>
+                </div>
                 <Link
                   href={`/listings/${selected.listingId}`}
                   className="shrink-0 text-xs text-primary hover:underline"
@@ -202,7 +223,7 @@ export default function MessagesPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[540px] animate-pulse rounded-2xl bg-muted" />
+        <div className="h-[340px] animate-pulse rounded-2xl bg-muted lg:h-[540px]" />
       }
     >
       <MessagesInner />

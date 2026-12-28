@@ -222,7 +222,7 @@ export default function AdminOrdersPage() {
                     </div>
                   </div>
 
-                  <p className="w-24 text-right font-extrabold">{formatTaka(order.amount)}</p>
+                  <p className="w-24 shrink-0 text-right font-extrabold">{formatTaka(order.amount)}</p>
 
                   <div className="flex flex-wrap gap-2">
                     <Button

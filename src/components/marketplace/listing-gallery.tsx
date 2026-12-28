@@ -57,8 +57,8 @@ export default function ListingGallery({
       </div>
 
       {photos.length > 1 && (
-        <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
-          {photos.map((src, i) => (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {photos.slice(0, 6).map((src, i) => (
             <button
               key={`${src}-${i}`}
               type="button"
@@ -76,6 +76,16 @@ export default function ListingGallery({
               <img src={src} alt="" className="size-full object-cover" />
             </button>
           ))}
+          {photos.length > 6 && (
+            <button
+              type="button"
+              onClick={() => setSelected(6)}
+              aria-label={`Show photo 7 of ${photos.length}`}
+              className="flex aspect-square items-center justify-center rounded-lg border-2 border-transparent bg-muted text-xs font-semibold text-muted-foreground transition hover:opacity-100"
+            >
+              +{photos.length - 6}
+            </button>
+          )}
         </div>
       )}
     </div>

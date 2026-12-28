@@ -80,6 +80,8 @@ export default function ListingsBrowser() {
   const [error, setError] = useState("");
   /** Bumped on every navigation so re-submitting the same URL refetches. */
   const [refetchTick, setRefetchTick] = useState(0);
+  // Mobile: filters live behind a toggle so listings are visible immediately.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Keep the form inputs in sync with the URL (back/forward, header search).
   useEffect(() => {
@@ -152,6 +154,7 @@ export default function ListingsBrowser() {
   function applyFilters(event: FormEvent) {
     event.preventDefault();
     updateParams({ ...form });
+    setFiltersOpen(false);
   }
 
   function clearAll() {
@@ -168,8 +171,10 @@ export default function ListingsBrowser() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[270px_1fr]">
-      {/* Filters */}
-      <Card className="h-fit lg:sticky lg:top-20">
+      {/* Filters — collapsed behind a toggle below lg */}
+      <Card
+        className={`h-fit lg:sticky lg:top-20 ${filtersOpen ? "block" : "hidden lg:block"}`}
+      >
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
             <SlidersHorizontal className="size-4" /> Filters
@@ -284,20 +289,34 @@ export default function ListingsBrowser() {
       {/* Results */}
       <div className="min-w-0">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            {loading ? (
-              "Searching listings…"
-            ) : pagination.total === 0 ? (
-              "No listings found"
-            ) : (
-              <>
-                Showing <span className="font-medium text-foreground">{from}</span>–
-                <span className="font-medium text-foreground">{to}</span> of{" "}
-                <span className="font-medium text-foreground">{pagination.total}</span> listing
-                {pagination.total === 1 ? "" : "s"}
-              </>
-            )}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="lg:hidden"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              <SlidersHorizontal className="mr-1.5 size-4" />
+              Filters
+              {hasActiveFilters && <span className="ml-1.5 size-1.5 rounded-full bg-primary" />}
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              {loading ? (
+                "Searching listings…"
+              ) : pagination.total === 0 ? (
+                "No listings found"
+              ) : (
+                <>
+                  Showing <span className="font-medium text-foreground">{from}</span>–
+                  <span className="font-medium text-foreground">{to}</span> of{" "}
+                  <span className="font-medium text-foreground">{pagination.total}</span> listing
+                  {pagination.total === 1 ? "" : "s"}
+                </>
+              )}
+            </p>
+          </div>
 
           <div className="flex items-center gap-2">
             <Label htmlFor="sort" className="text-sm text-muted-foreground">
@@ -307,7 +326,7 @@ export default function ListingsBrowser() {
               value={SORT_OPTIONS.some((o) => o.value === activeSort) ? activeSort : "newest"}
               onValueChange={(v) => updateParams({ sort: v === "newest" ? "" : v })}
             >
-              <SelectTrigger id="sort" className="w-44">
+              <SelectTrigger id="sort" className="w-36 sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -261,7 +261,7 @@ export default function AssistantWidget() {
                 <Send className="size-4" />
               </Button>
             </form>
-            <div className="mt-1.5 flex items-center justify-between px-1 text-[11px] text-muted-foreground">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 px-1 text-[11px] text-muted-foreground">
               <span>Enter to send · Shift+Enter for a new line</span>
               <span className={cn(overLimit && "font-medium text-destructive")}>
                 {input.length}/{MAX_MESSAGE_LENGTH}

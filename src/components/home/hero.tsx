@@ -100,7 +100,7 @@ export default function Hero() {
             className="mx-auto mt-5 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:mx-0 lg:text-[3.6rem]"
           >
             Buy &amp; sell with your{" "}
-            <span className="relative inline-block whitespace-nowrap font-serif text-[1.1em] font-normal italic text-primary">
+            <span className="relative inline-block whitespace-normal font-serif text-[1.1em] font-normal italic text-primary sm:whitespace-nowrap">
               neighbours
               <svg
                 aria-hidden
@@ -253,7 +253,7 @@ export default function Hero() {
           <motion.div
             animate={{ y: [0, -9, 0] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -left-3 top-10 flex items-center gap-2 rounded-2xl border border-border/70 bg-card/95 px-3 py-2.5 shadow-xl shadow-primary/10 backdrop-blur sm:-left-8"
+            className="absolute -left-3 top-10 hidden items-center gap-2 rounded-2xl border border-border/70 bg-card/95 px-3 py-2.5 shadow-xl shadow-primary/10 backdrop-blur sm:flex sm:-left-8"
           >
             <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <ShieldCheck className="size-4" />
@@ -268,7 +268,7 @@ export default function Hero() {
           <motion.div
             animate={{ y: [0, 9, 0] }}
             transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-            className="absolute -bottom-6 -right-2 flex items-center gap-2 rounded-2xl border border-border/70 bg-card/95 px-3 py-2.5 shadow-xl shadow-primary/10 backdrop-blur sm:-right-6"
+            className="absolute -bottom-6 -right-2 hidden items-center gap-2 rounded-2xl border border-border/70 bg-card/95 px-3 py-2.5 shadow-xl shadow-primary/10 backdrop-blur sm:flex sm:-right-6"
           >
             <span className="flex size-8 items-center justify-center rounded-xl bg-saffron/25 text-saffron-foreground">
               <Bot className="size-4" />
