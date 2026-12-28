@@ -155,7 +155,7 @@ stripe listen --forward-to localhost:5000/api/payments/webhook
 
 | Variable | Required | Example | Notes |
 |---|---|---|---|
-| `API_PROXY_TARGET` | no¹ | `http://localhost:5000` (local) · `https://<service>.onrender.com` (production) | Backend the Next.js proxy (`proxy.ts`) forwards `/api`, `/uploads` and `/socket.io` to. Server-side only — the browser talks to its own origin, so there is no CORS and no backend URL in the client |
+| `API_PROXY_TARGET` | no¹ | `http://localhost:5000` (local) · `https://bechedaw-server-cmlm.onrender.com` (production) | Backend the Next.js proxy (`proxy.ts`) forwards `/api`, `/uploads` and `/socket.io` to. Server-side only — the browser talks to its own origin, so there is no CORS and no backend URL in the client |
 
 ¹ Defaults to `http://localhost:5000` when unset, so local development needs no value.
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | informational | `pk_test_...` | Publishable key; the hosted Stripe Checkout page is created server-side, so this is only for reference |
@@ -191,9 +191,9 @@ Only `NEXT_PUBLIC_*` variables are exposed to the browser. Secrets (Stripe secre
    | `NEXT_PUBLIC_APP_URL` | `https://bechedaw-client-eta-ten.vercel.app` |
    | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `pk_test_...` (same mode as the server’s Stripe key) |
 
-4. Deploy and copy the production domain (e.g. `https://<app>.vercel.app`).
+4. Deploy and copy the production domain (`https://bechedaw-client-eta-ten.vercel.app`).
 5. On **Render**, set the API’s `CLIENT_URL` to that exact origin (no trailing slash) and let it redeploy — this enables BetterAuth trusted origin and Stripe success/cancel redirects back to your Vercel URL. Because every API, upload and socket request is proxied by Next (`proxy.ts`), the deployed app is same-origin: no CORS and no cross-site session cookies to worry about.
-6. Register the Stripe webhook endpoint `https://<service>.onrender.com/api/payments/webhook` for `checkout.session.completed` and put its signing secret into `STRIPE_WEBHOOK_SECRET` on Render (full checklist in the server README).
+6. Register the Stripe webhook endpoint `https://bechedaw-server-cmlm.onrender.com/api/payments/webhook` for `checkout.session.completed` and put its signing secret into `STRIPE_WEBHOOK_SECRET` on Render (full checklist in the server README).
 7. Changing any `NEXT_PUBLIC_*` variable requires a **new deployment** on Vercel (values are embedded at build time).
 
 ### Post-deploy smoke test
