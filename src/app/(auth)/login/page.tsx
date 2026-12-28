@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import GoogleSignInButton from "@/components/auth/google-sign-in-button";
 import { getErrorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth-provider";
 
@@ -36,7 +35,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  // Auth redirects (e.g. a failed Google sign-in) come back as ?error=<code>.
+  // Auth error redirects come back as ?error=<code>.
   // Show a friendly message instead of the raw code.
   useEffect(() => {
     const code = searchParams.get("error");
@@ -116,17 +115,6 @@ function LoginForm() {
                 Create an account
               </Link>
             </p>
-
-            {/* Optional Google sign-in — hidden until the server has OAuth keys */}
-            <div className="w-full space-y-3 pt-1">
-              <div className="relative text-center text-xs text-muted-foreground">
-                <span className="relative z-10 bg-card px-2">or continue with</span>
-                <span className="absolute inset-x-0 top-1/2 h-px bg-border" aria-hidden />
-              </div>
-              <GoogleSignInButton
-                callbackURL={safeNextPath(searchParams.get("next"))}
-              />
-            </div>
           </CardFooter>
         </form>
       </Card>

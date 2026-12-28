@@ -43,7 +43,6 @@ Stripe **test card**: `4242 4242 4242 4242`, any future expiry date, any CVC and
 
 ### Accounts & auth (Challenge 3)
 - Email + password register/login (`/login`, `/register`) via BetterAuth. Registration lets you pick **I want to buy** or **I want to sell** (also preselected by `/register?role=seller`), and accepts an optional profile image URL with live preview.
-- Optional **Continue with Google** button on the login page — it only appears once the API reports configured OAuth credentials (`GET /api/config`), so it never shows a dead button.
 - The client exchanges the BetterAuth session cookie for an HS256 API JWT (`GET /api/auth/token`) and sends it as `Authorization: Bearer` on every API request.
 - `RequireAuth` guards private pages and supports role allow-lists; login honors a safe `?next=` path so guests return to the listing they were viewing after signing in.
 - Refreshing a private dashboard keeps you signed in (session restored from cookie → new JWT → profile).
@@ -82,7 +81,6 @@ Stripe **test card**: `4242 4242 4242 4242`, any future expiry date, any CVC and
 | **Featured listings** | Admin can feature listings in Moderation; they appear in the home **Featured listings** section |
 | **Notifications** | Bell dropdown + `/notifications` inbox for orders, payments, approvals, reviews, bans and new chat messages |
 | **Email notifications** (optional) | Order placed / payment success / listing decision / seller application decision e-mails sent by the API when `EMAIL_ENABLED=true` + SMTP are configured |
-| **Google login** (optional) | "Continue with Google" on `/login` once `GOOGLE_CLIENT_ID/SECRET` are set on the API |
 
 ### Notifications
 - **Navbar bell** with an unread badge (polled every minute and on window focus; refreshed after every action).
